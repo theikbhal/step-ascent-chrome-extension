@@ -1,0 +1,57 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1677ff" />
+      <stop offset="100%" stop-color="#0958d9" />
+    </linearGradient>
+    
+    <!-- Crescent Moon Gradient -->
+    <linearGradient id="moonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe58f" />
+      <stop offset="100%" stop-color="#d4b106" />
+    </linearGradient>
+    
+    <!-- Staircase Gradient -->
+    <linearGradient id="stairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e6f4ff" />
+    </linearGradient>
+    
+    <!-- Drop Shadow Filter for Star/Moon -->
+    <filter id="glow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#ffffff" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Circular Rounded Background (Ant-styled rounded container or circle) -->
+  <rect width="128" height="128" rx="28" fill="url(#bgGrad)" />
+
+  <!-- Dynamic Crescent Moon representing Ramadan Target -->
+  <path d="M96 28 C74.5 28 60 44.5 60 65 C60 84.5 73.5 98 94 98 C82 98 71 89.5 71 74 C71 58.5 82 45 96 45 C98.5 45 101.5 45.8 103 46.8 C99 34.5 88.5 28 96 28 Z" fill="url(#moonGrad)" filter="url(#glow)"/>
+  
+  <!-- Glowing Ramadan Star -->
+  <path d="M103 45 L104.5 49 L109 49 L105.5 51.5 L107 55.5 L103 53 L99 55.5 L100.5 51.5 L97 49 L101.5 49 Z" fill="#fff" filter="url(#glow)"/>
+
+  <!-- Ascending Steps (Escalating blocks from 1100 to 12K steps) -->
+  <!-- Step 1: Base baseline -->
+  <rect x="22" y="90" width="16" height="14" rx="2" fill="url(#stairGrad)" opacity="0.6"/>
+  <!-- Step 2 -->
+  <rect x="36" y="80" width="16" height="24" rx="2" fill="url(#stairGrad)" opacity="0.7"/>
+  <!-- Step 3 -->
+  <rect x="50" y="70" width="16" height="34" rx="2" fill="url(#stairGrad)" opacity="0.8"/>
+  <!-- Step 4 -->
+  <rect x="64" y="60" width="16" height="44" rx="2" fill="url(#stairGrad)" opacity="0.9"/>
+  <!-- Step 5: Peak step reaching the goal -->
+  <rect x="78" y="50" width="16" height="54" rx="2" fill="url(#stairGrad)"/>
+
+  <!-- Path linking the steps and climbing up towards the moon -->
+  <path d="M30 84 L44 74 L58 64 L72 54 L86 44" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 3" opacity="0.8"/>
+
+  <!-- Small Footprint Silhouette Climbing up -->
+  <circle cx="48" cy="62" r="3" fill="#ff4d4f" />
+  <circle cx="53" cy="56" r="3.5" fill="#ff4d4f" />
+  
+  <circle cx="62" cy="52" r="3" fill="#ff4d4f" />
+  <circle cx="67" cy="46" r="3.5" fill="#ff4d4f" />
+</svg>

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "StepAscent: 1100 to 12K",
+  "version": "1.0.0",
+  "description": "Progressively scale your daily steps from 1,100 to 12,000 before Ramadan starts. Features today's targets, historical logs, streaks, and achievements.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ]
+}

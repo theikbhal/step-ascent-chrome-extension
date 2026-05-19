@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StepAscent: 1100 to 12K</title>
+  <!-- Ant Design Google Fonts integration -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <img src="assets/icon48.png" alt="Logo" class="app-logo" id="header-logo">
+        <div class="brand">
+          <h1 class="brand-title">StepAscent</h1>
+          <span class="brand-subtitle">1,100 to 12,000 Steps</span>
+        </div>
+      </div>
+      <button class="settings-btn" id="settings-btn" title="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </button>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- Tab: Today -->
+      <section id="tab-content-today" class="tab-content active">
+        <div class="today-dashboard">
+          <div class="progress-ring-container">
+            <div class="progress-ring-outer" id="today-progress-ring">
+              <div class="progress-ring-inner">
+                <span class="progress-percentage" id="today-percentage">0%</span>
+                <span class="progress-label" id="today-fraction">0 / 1,100</span>
+                <span class="progress-sublabel">steps today</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-mini-row">
+            <div class="stat-mini-card">
+              <span class="stat-mini-val" id="today-target-display">1,100</span>
+              <span class="stat-mini-lbl">Today's Target</span>
+            </div>
+            <div class="stat-mini-card">
+              <span class="stat-mini-val" id="streak-display">🔥 0</span>
+              <span class="stat-mini-lbl">Day Streak</span>
+            </div>
+          </div>
+
+          <!-- Quick Add Steps -->
+          <div class="add-steps-card">
+            <h3 class="card-subtitle">Log Steps</h3>
+            <div class="quick-add-grid">
+              <button class="ant-btn ant-btn-secondary quick-add-btn" data-steps="100">+100</button>
+              <button class="ant-btn ant-btn-secondary quick-add-btn" data-steps="500">+500</button>
+              <button class="ant-btn ant-btn-secondary quick-add-btn" data-steps="1000">+1k</button>
+              <button class="ant-btn ant-btn-secondary quick-add-btn" data-steps="5000">+5k</button>
+            </div>
+            
+            <div class="custom-add-row">
+              <input type="number" class="ant-input" id="custom-steps-input" placeholder="Custom steps" min="1">
+              <button class="ant-btn ant-btn-primary" id="custom-steps-add-btn">Add</button>
+            </div>
+          </div>
+
+          <div class="nudge-banner" id="today-nudge">
+            Loading steps info...
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Calendar -->
+      <section id="tab-content-calendar" class="tab-content">
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <button class="cal-nav-btn" id="cal-prev-month">&lt;</button>
+            <h3 class="calendar-title" id="cal-month-year">May 2026</h3>
+            <button class="cal-nav-btn" id="cal-next-month">&gt;</button>
+          </div>
+          
+          <div class="calendar-weekdays">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          
+          <div class="calendar-days-grid" id="calendar-grid">
+            <!-- Dynamically generated calendar days -->
+          </div>
+
+          <div class="calendar-legend">
+            <span class="legend-item"><span class="legend-dot met"></span> Met Target</span>
+            <span class="legend-item"><span class="legend-dot partial"></span> Active</span>
+            <span class="legend-item"><span class="legend-dot missed"></span> Missed</span>
+            <span class="legend-item"><span class="legend-dot empty"></span> No Data</span>
+          </div>
+
+          <!-- Inline Edit Logger -->
+          <div class="edit-log-card hidden" id="calendar-edit-card">
+            <h4 class="card-subtitle" id="edit-log-date">Edit Steps for May 19</h4>
+            <div class="custom-add-row">
+              <input type="number" class="ant-input" id="edit-steps-input" placeholder="Steps logged">
+              <button class="ant-btn ant-btn-primary" id="edit-steps-save-btn">Save</button>
+            </div>
+            <button class="ant-btn-text" id="edit-steps-cancel-btn">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Gamify -->
+      <section id="tab-content-gamify" class="tab-content">
+        <div class="gamify-container">
+          <!-- Level Card -->
+          <div class="ant-card gamify-level-card">
+            <div class="level-badge-container">
+              <div class="level-icon-circle">🎖️</div>
+              <div class="level-details">
+                <span class="level-title" id="gamify-level-name">Level 1: Stroller</span>
+                <span class="level-subtitle" id="gamify-xp-display">0 / 2,000 XP (1 XP per step)</span>
+              </div>
+            </div>
+            <div class="ant-progress-bar">
+              <div class="ant-progress-bar-inner" id="gamify-xp-bar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Badges Section -->
+          <div class="badges-section">
+            <h3 class="section-title">Unlocked Badges</h3>
+            <div class="badges-grid" id="badges-grid">
+              <!-- Dynamically populated badges -->
+            </div>
+          </div>
+
+          <!-- Progression Road Map -->
+          <div class="roadmap-section">
+            <h3 class="section-title">Step Escalation Road Map</h3>
+            <p class="roadmap-desc">Your target step count increases daily as you build capacity before Ramadan starts.</p>
+            <div class="roadmap-list" id="roadmap-list">
+              <!-- Dynamically populated progress roadmap -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Encourage -->
+      <section id="tab-content-encourage" class="tab-content">
+        <div class="encourage-container">
+          <!-- Countdown Card -->
+          <div class="ant-card countdown-card">
+            <span class="countdown-label">Days to Ramadan Start</span>
+            <span class="countdown-value" id="ramadan-countdown">--</span>
+            <span class="countdown-subtext" id="ramadan-date-subtext">Target: June 18, 2026</span>
+          </div>
+
+          <!-- Spiritual Nudge Card -->
+          <div class="ant-card quote-card">
+            <div class="quote-symbol">“</div>
+            <p class="quote-text" id="quote-display">The Prophet (peace be upon him) used to walk at a brisk pace, as if descending a slope. Prepare your body for the physical worship of Ramadan.</p>
+            <span class="quote-author" id="quote-source">Sunnah Walking Insight</span>
+          </div>
+
+          <!-- Step Stats Card -->
+          <div class="ant-card stats-card">
+            <h3 class="card-subtitle">Performance Stats</h3>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-val" id="stats-total-steps">0</span>
+                <span class="stat-lbl">Total Steps</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-val" id="stats-avg-steps">0</span>
+                <span class="stat-lbl">Daily Avg</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-val" id="stats-total-dist">0.0 km</span>
+                <span class="stat-lbl">Distance</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-val" id="stats-total-cal">0 kcal</span>
+                <span class="stat-lbl">Est. Calories</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="app-navbar">
+      <button class="nav-item active" data-tab="today">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg>
+        <span class="nav-label">Today</span>
+      </button>
+      <button class="nav-item" data-tab="calendar">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span class="nav-label">Calendar</span>
+      </button>
+      <button class="nav-item" data-tab="gamify">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        <span class="nav-label">Gamify</span>
+      </button>
+      <button class="nav-item" data-tab="encourage">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path><path d="M2 12h20"></path></svg>
+        <span class="nav-label">Encourage</span>
+      </button>
+    </nav>
+
+    <!-- Settings Overlay Drawer -->
+    <div class="settings-drawer hidden" id="settings-drawer">
+      <div class="drawer-header">
+        <h3 class="drawer-title">Configuration</h3>
+        <button class="drawer-close" id="settings-close-btn">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <div class="setting-form-group">
+          <label class="setting-label" for="setting-start-date">Start Date</label>
+          <input type="date" class="ant-input" id="setting-start-date">
+        </div>
+        <div class="setting-form-group">
+          <label class="setting-label" for="setting-end-date">Target Date (Ramadan)</label>
+          <input type="date" class="ant-input" id="setting-end-date">
+        </div>
+        <div class="setting-form-group">
+          <label class="setting-label" for="setting-start-steps">Start Daily Steps Target</label>
+          <input type="number" class="ant-input" id="setting-start-steps" min="1" value="1100">
+        </div>
+        <div class="setting-form-group">
+          <label class="setting-label" for="setting-end-steps">End Daily Steps Target</label>
+          <input type="number" class="ant-input" id="setting-end-steps" min="1" value="12000">
+        </div>
+        
+        <div class="setting-actions">
+          <button class="ant-btn ant-btn-primary full-width" id="settings-save-btn">Save Settings</button>
+          <button class="ant-btn ant-btn-danger-outline full-width" id="settings-reset-btn">Reset All Extension Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
