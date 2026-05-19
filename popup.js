@@ -71,15 +71,22 @@ const LEVELS = [
 // --- Default Settings ---
 const DEFAULT_SETTINGS = {
   startDate: "2026-05-19",
-  targetDate: "2026-06-18", // Roughly 30 days later, matching Ramadan Prep
+  targetDate: "2026-06-18", // Ramadan start date prep
   startSteps: 1100,
-  endSteps: 12000
+  endSteps: 12000,
+  targetCurve: "linear", // linear escalation vs. fixed target
+  notificationsEnabled: true,
+  notificationFrequency: "daily",
+  notificationTimes: ["10:00", "14:00", "20:00"]
 };
 
 // --- App State ---
 let appState = {
   settings: { ...DEFAULT_SETTINGS },
   logs: {}, // Format: { "YYYY-MM-DD": steps }
+  notes: {}, // Format: { "YYYY-MM-DD": noteText }
+  confirmations: {}, // Format: { "YYYY-MM-DD": true/false }
+  onboardingCompleted: false,
   selectedCalendarDate: ""
 };
 
@@ -104,6 +111,10 @@ function formatDateDisplay(dateStr) {
 
 // Calculate target steps for a given date
 function getTargetForDate(dateStr, settings) {
+  if (settings.targetCurve === "fixed") {
+    return settings.endSteps;
+  }
+  
   const start = new Date(settings.startDate);
   const target = new Date(settings.targetDate);
   const current = new Date(dateStr);
@@ -125,6 +136,14 @@ function getTargetForDate(dateStr, settings) {
   return settings.startSteps + Math.round(ratio * stepDiff);
 }
 
+// Checks if a day's target was completed (either steps logged >= target, or manual confirmation is set)
+function isDayCompleted(dateStr, logs, settings, confirmations) {
+  const steps = logs[dateStr] || 0;
+  const target = getTargetForDate(dateStr, settings);
+  const manuallyConfirmed = confirmations && confirmations[dateStr] === true;
+  return (steps >= target) || manuallyConfirmed;
+}
+
 // Get Days countdown
 function getDaysDifference(d1Str, d2Str) {
   const d1 = new Date(d1Str);
@@ -136,11 +155,10 @@ function getDaysDifference(d1Str, d2Str) {
 }
 
 // Calculate Streaks
-function calculateStreaks(logs, settings) {
+function calculateStreaks(logs, settings, confirmations) {
   const today = getTodayString();
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = yesterday.toISOString().split('T')[0];
 
   let currentStreak = 0;
   let maxStreak = 0;
@@ -160,16 +178,13 @@ function calculateStreaks(logs, settings) {
   let iter = new Date(firstDate);
   while (iter <= lastDate) {
     const iterStr = iter.toISOString().split('T')[0];
-    const loggedSteps = logs[iterStr] || 0;
-    const targetSteps = getTargetForDate(iterStr, settings);
-
-    if (loggedSteps >= targetSteps) {
+    
+    if (isDayCompleted(iterStr, logs, settings, confirmations)) {
       tempStreak++;
       if (tempStreak > maxStreak) {
         maxStreak = tempStreak;
       }
     } else {
-      // If we miss a day, streak resets
       tempStreak = 0;
     }
 
@@ -182,14 +197,11 @@ function calculateStreaks(logs, settings) {
   
   while (true) {
     const checkStr = checkDate.toISOString().split('T')[0];
-    const steps = logs[checkStr] || 0;
-    const target = getTargetForDate(checkStr, settings);
 
-    if (steps >= target) {
+    if (isDayCompleted(checkStr, logs, settings, confirmations)) {
       activeStreak++;
       checkDate.setDate(checkDate.getDate() - 1);
     } else {
-      // If today is not completed yet, the streak could still be alive from yesterday
       if (checkStr === today) {
         checkDate.setDate(checkDate.getDate() - 1);
         continue;
@@ -248,10 +260,16 @@ function evaluateBadges(logs, settings, streaks) {
 function loadData() {
   storage.get({
     settings: DEFAULT_SETTINGS,
-    logs: {}
+    logs: {},
+    notes: {},
+    confirmations: {},
+    onboardingCompleted: false
   }, (result) => {
-    appState.settings = result.settings;
-    appState.logs = result.logs;
+    appState.settings = { ...DEFAULT_SETTINGS, ...result.settings };
+    appState.logs = result.logs || {};
+    appState.notes = result.notes || {};
+    appState.confirmations = result.confirmations || {};
+    appState.onboardingCompleted = result.onboardingCompleted || false;
 
     // Ensure dates are parsed to sync calendar's active view
     const today = new Date();
@@ -263,8 +281,16 @@ function loadData() {
     document.getElementById('setting-end-date').value = appState.settings.targetDate;
     document.getElementById('setting-start-steps').value = appState.settings.startSteps;
     document.getElementById('setting-end-steps').value = appState.settings.endSteps;
+    document.getElementById('setting-target-curve').value = appState.settings.targetCurve || "linear";
+    
+    document.getElementById('setting-notif-enabled').checked = appState.settings.notificationsEnabled !== false;
+    document.getElementById('setting-notif-freq').value = appState.settings.notificationFrequency || "daily";
 
-    // Populate Today's Input with active target
+    const times = appState.settings.notificationTimes || ["10:00", "14:00", "20:00"];
+    document.getElementById('setting-notif-time-1').value = times[0] || "10:00";
+    document.getElementById('setting-notif-time-2').value = times[1] || "14:00";
+    document.getElementById('setting-notif-time-3').value = times[2] || "20:00";
+
     const todayStr = getTodayString();
     if (appState.settings.startDate > todayStr) {
       // If we haven't started yet, set calendar to the start date month
@@ -272,6 +298,13 @@ function loadData() {
       calendarYear = startD.getFullYear();
       calendarMonth = startD.getMonth();
     }
+
+    // Populate Today's Log inputs
+    document.getElementById('confirm-complete-today').checked = appState.confirmations[todayStr] === true;
+    document.getElementById('today-note-input').value = appState.notes[todayStr] || "";
+
+    // Setup onboarding overlays
+    setupOnboarding();
 
     // Refresh UI
     updateUI();
@@ -281,7 +314,10 @@ function loadData() {
 function saveData(callback) {
   storage.set({
     settings: appState.settings,
-    logs: appState.logs
+    logs: appState.logs,
+    notes: appState.notes,
+    confirmations: appState.confirmations,
+    onboardingCompleted: appState.onboardingCompleted
   }, () => {
     if (callback) callback();
     updateUI();
@@ -293,31 +329,36 @@ function updateUI() {
   const todayStr = getTodayString();
   const todaySteps = appState.logs[todayStr] || 0;
   const todayTarget = getTargetForDate(todayStr, appState.settings);
+  const isCompleted = isDayCompleted(todayStr, appState.logs, appState.settings, appState.confirmations);
   
   // 1. Update Today Progress Ring
   const percentage = todayTarget > 0 ? Math.min(100, Math.round((todaySteps / todayTarget) * 100)) : 0;
-  document.getElementById('today-percentage').textContent = `${percentage}%`;
+  const displayPercentage = isCompleted ? Math.max(100, percentage) : percentage;
+  document.getElementById('today-percentage').textContent = `${displayPercentage}%`;
   document.getElementById('today-fraction').textContent = `${todaySteps.toLocaleString()} / ${todayTarget.toLocaleString()}`;
   
   const ring = document.getElementById('today-progress-ring');
-  // Ant Blue is #1677ff. Gray is #f0f0f0.
-  // Success Green is #52c41a
-  const progressColor = todaySteps >= todayTarget ? "#52c41a" : "#1677ff";
-  ring.style.background = `conic-gradient(${progressColor} ${percentage}%, #f0f0f0 ${percentage}%)`;
+  const progressColor = isCompleted ? "#52c41a" : "#1677ff";
+  const displayRingPercent = isCompleted ? 100 : percentage;
+  ring.style.background = `conic-gradient(${progressColor} ${displayRingPercent}%, #f0f0f0 ${displayRingPercent}%)`;
 
   // 2. Update Streak & Mini Targets
-  const streaks = calculateStreaks(appState.logs, appState.settings);
+  const streaks = calculateStreaks(appState.logs, appState.settings, appState.confirmations);
   document.getElementById('streak-display').textContent = `🔥 ${streaks.current}`;
   document.getElementById('today-target-display').textContent = todayTarget.toLocaleString();
 
   // 3. Today Nudge Message
   const nudge = document.getElementById('today-nudge');
-  if (todaySteps >= todayTarget) {
+  if (isCompleted) {
     nudge.className = "nudge-banner success-banner";
     nudge.style.backgroundColor = "#f6ffed";
     nudge.style.borderColor = "#b7eb8f";
     nudge.style.color = "#389e0d";
-    nudge.innerHTML = `✨ <strong>Goal Completed!</strong> Mashallah, you reached today's target of ${todayTarget.toLocaleString()} steps. Keep it up!`;
+    if (appState.confirmations[todayStr] === true) {
+      nudge.innerHTML = `✨ <strong>Goal Completed!</strong> Manually confirmed completion for today. Let's keep climbing!`;
+    } else {
+      nudge.innerHTML = `✨ <strong>Goal Completed!</strong> Mashallah, you reached today's target of ${todayTarget.toLocaleString()} steps. Keep it up!`;
+    }
   } else {
     nudge.className = "nudge-banner info-banner";
     nudge.style.backgroundColor = "#e6f4ff";
@@ -408,7 +449,6 @@ function renderRoadmap() {
   
   const todayStr = getTodayString();
 
-  // If calendar window target dates are weird, don't crash
   if (daysTotal <= 0 || daysTotal > 100) {
     listEl.innerHTML = "<div style='padding: 12px; text-align: center; color: #8c8c8c;'>Log days to view progression timeline.</div>";
     return;
@@ -420,7 +460,7 @@ function renderRoadmap() {
     const dateStr = current.toISOString().split('T')[0];
     const dailyTarget = getTargetForDate(dateStr, appState.settings);
     const logged = appState.logs[dateStr] || 0;
-    const completed = logged >= dailyTarget;
+    const completed = isDayCompleted(dateStr, appState.logs, appState.settings, appState.confirmations);
 
     const item = document.createElement('div');
     let itemClass = "roadmap-item";
@@ -482,6 +522,8 @@ function renderCalendar() {
     const steps = appState.logs[dateStr] || 0;
     const target = getTargetForDate(dateStr, appState.settings);
     const isToday = dateStr === todayStr;
+    const completed = isDayCompleted(dateStr, appState.logs, appState.settings, appState.confirmations);
+    const hasNote = appState.notes && appState.notes[dateStr];
 
     let cellClass = "calendar-day";
 
@@ -490,8 +532,8 @@ function renderCalendar() {
     }
 
     // Determine color codes
-    if (steps > 0) {
-      if (steps >= target) {
+    if (steps > 0 || completed) {
+      if (completed) {
         cellClass += " met";
       } else {
         cellClass += " partial";
@@ -512,6 +554,10 @@ function renderCalendar() {
       }
     }
 
+    if (hasNote) {
+      cellClass += " has-note";
+    }
+
     cell.className = cellClass;
     cell.textContent = d;
 
@@ -529,9 +575,13 @@ function openCalendarLogEditor(dateStr) {
   const editorCard = document.getElementById('calendar-edit-card');
   const label = document.getElementById('edit-log-date');
   const input = document.getElementById('edit-steps-input');
+  const confirmCheck = document.getElementById('edit-confirm-complete');
+  const noteInput = document.getElementById('edit-note-input');
 
   label.innerHTML = `Steps logged for <strong>${formatDateDisplay(dateStr)}</strong> (Target: ${getTargetForDate(dateStr, appState.settings).toLocaleString()} steps)`;
   input.value = appState.logs[dateStr] || "";
+  confirmCheck.checked = appState.confirmations[dateStr] === true;
+  noteInput.value = appState.notes[dateStr] || "";
   editorCard.classList.remove('hidden');
   input.focus();
 }
@@ -542,6 +592,64 @@ function rotateQuote() {
   const q = MOTIVATIONAL_QUOTES[idx];
   document.getElementById('quote-display').textContent = q.text;
   document.getElementById('quote-source').textContent = q.source;
+}
+
+// Setup Onboarding Wizard Slides
+let currentOnboardingSlide = 0;
+function setupOnboarding() {
+  const overlay = document.getElementById('onboarding-overlay');
+  const prevBtn = document.getElementById('onboarding-prev-btn');
+  const nextBtn = document.getElementById('onboarding-next-btn');
+  const slides = document.querySelectorAll('.onboarding-slide');
+  const dots = document.querySelectorAll('.onboarding-dot');
+
+  function showSlide(idx) {
+    slides.forEach((slide, sIdx) => {
+      slide.classList.toggle('active', sIdx === idx);
+    });
+    dots.forEach((dot, dIdx) => {
+      dot.classList.toggle('active', dIdx === idx);
+    });
+    prevBtn.disabled = idx === 0;
+    
+    if (idx === slides.length - 1) {
+      nextBtn.textContent = "Let's Begin";
+    } else {
+      nextBtn.textContent = "Next";
+    }
+    currentOnboardingSlide = idx;
+  }
+
+  // Remove duplicate event listeners if any (simple reset of nodes if necessary, but in popup they run once)
+  prevBtn.replaceWith(prevBtn.cloneNode(true));
+  nextBtn.replaceWith(nextBtn.cloneNode(true));
+
+  const newPrevBtn = document.getElementById('onboarding-prev-btn');
+  const newNextBtn = document.getElementById('onboarding-next-btn');
+
+  newPrevBtn.addEventListener('click', () => {
+    if (currentOnboardingSlide > 0) {
+      showSlide(currentOnboardingSlide - 1);
+    }
+  });
+
+  newNextBtn.addEventListener('click', () => {
+    if (currentOnboardingSlide < slides.length - 1) {
+      showSlide(currentOnboardingSlide + 1);
+    } else {
+      // Completed onboarding!
+      appState.onboardingCompleted = true;
+      overlay.classList.add('hidden');
+      saveData();
+    }
+  });
+
+  if (!appState.onboardingCompleted) {
+    overlay.classList.remove('hidden');
+    showSlide(0);
+  } else {
+    overlay.classList.add('hidden');
+  }
 }
 
 // --- Event Handlers & Navigation ---
@@ -590,6 +698,26 @@ document.addEventListener('DOMContentLoaded', () => {
     settingsDrawer.classList.remove('active');
   });
 
+  // Help Drawer Open / Close
+  const helpBtn = document.getElementById('help-btn');
+  const helpDrawer = document.getElementById('help-drawer');
+  const helpCloseBtn = document.getElementById('help-close-btn');
+  const replayOnboardingBtn = document.getElementById('help-replay-onboarding-btn');
+
+  helpBtn.addEventListener('click', () => {
+    helpDrawer.classList.add('active');
+  });
+
+  helpCloseBtn.addEventListener('click', () => {
+    helpDrawer.classList.remove('active');
+  });
+
+  replayOnboardingBtn.addEventListener('click', () => {
+    helpDrawer.classList.remove('active');
+    appState.onboardingCompleted = false;
+    setupOnboarding();
+  });
+
   // Save settings handler
   const saveSettingsBtn = document.getElementById('settings-save-btn');
   saveSettingsBtn.addEventListener('click', () => {
@@ -597,6 +725,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetD = document.getElementById('setting-end-date').value;
     const startS = parseInt(document.getElementById('setting-start-steps').value) || 1100;
     const endS = parseInt(document.getElementById('setting-end-steps').value) || 12000;
+    const targetCurveVal = document.getElementById('setting-target-curve').value;
+    
+    const notifEnabled = document.getElementById('setting-notif-enabled').checked;
+    const notifFreq = document.getElementById('setting-notif-freq').value;
+    const time1 = document.getElementById('setting-notif-time-1').value;
+    const time2 = document.getElementById('setting-notif-time-2').value;
+    const time3 = document.getElementById('setting-notif-time-3').value;
 
     if (!startD || !targetD) {
       alert("Please specify valid Start and Target dates.");
@@ -612,7 +747,11 @@ document.addEventListener('DOMContentLoaded', () => {
       startDate: startD,
       targetDate: targetD,
       startSteps: startS,
-      endSteps: endS
+      endSteps: endS,
+      targetCurve: targetCurveVal,
+      notificationsEnabled: notifEnabled,
+      notificationFrequency: notifFreq,
+      notificationTimes: [time1, time2, time3]
     };
 
     saveData(() => {
@@ -620,22 +759,63 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Today Tab save Note and manual Confirmation
+  const todaySaveLogBtn = document.getElementById('today-save-log-btn');
+  todaySaveLogBtn.addEventListener('click', () => {
+    const todayStr = getTodayString();
+    const confirmCheck = document.getElementById('confirm-complete-today').checked;
+    const noteVal = document.getElementById('today-note-input').value.trim();
+
+    appState.confirmations[todayStr] = confirmCheck;
+    if (noteVal) {
+      appState.notes[todayStr] = noteVal;
+    } else {
+      delete appState.notes[todayStr];
+    }
+
+    saveData(() => {
+      // Premium click button confirmation indicator
+      todaySaveLogBtn.textContent = "Saved ✓";
+      todaySaveLogBtn.style.backgroundColor = "#52c41a";
+      todaySaveLogBtn.style.borderColor = "#52c41a";
+      setTimeout(() => {
+        todaySaveLogBtn.textContent = "Save Note & Confirmation";
+        todaySaveLogBtn.style.backgroundColor = "";
+        todaySaveLogBtn.style.borderColor = "";
+      }, 1200);
+    });
+  });
+
   // Reset extension data handler
   const resetBtn = document.getElementById('settings-reset-btn');
   resetBtn.addEventListener('click', () => {
-    if (confirm("Are you sure you want to clear all step logs, targets, and reset the extension? This cannot be undone.")) {
+    if (confirm("Are you sure you want to clear all step logs, notes, targets, and reset the extension? This cannot be undone.")) {
       storage.clear(() => {
         appState.settings = { ...DEFAULT_SETTINGS };
         appState.logs = {};
+        appState.notes = {};
+        appState.confirmations = {};
+        appState.onboardingCompleted = false;
         
         // Reload values in settings form
         document.getElementById('setting-start-date').value = DEFAULT_SETTINGS.startDate;
         document.getElementById('setting-end-date').value = DEFAULT_SETTINGS.targetDate;
         document.getElementById('setting-start-steps').value = DEFAULT_SETTINGS.startSteps;
         document.getElementById('setting-end-steps').value = DEFAULT_SETTINGS.endSteps;
+        document.getElementById('setting-target-curve').value = DEFAULT_SETTINGS.targetCurve;
+        document.getElementById('setting-notif-enabled').checked = DEFAULT_SETTINGS.notificationsEnabled;
+        document.getElementById('setting-notif-freq').value = DEFAULT_SETTINGS.notificationFrequency;
+        document.getElementById('setting-notif-time-1').value = DEFAULT_SETTINGS.notificationTimes[0];
+        document.getElementById('setting-notif-time-2').value = DEFAULT_SETTINGS.notificationTimes[1];
+        document.getElementById('setting-notif-time-3').value = DEFAULT_SETTINGS.notificationTimes[2];
+
+        // Clean Today values
+        document.getElementById('confirm-complete-today').checked = false;
+        document.getElementById('today-note-input').value = "";
 
         saveData(() => {
           settingsDrawer.classList.remove('active');
+          setupOnboarding();
           alert("All data has been reset.");
         });
       });
@@ -685,6 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCalendar();
   });
 
+  // Calendar month navigation next
   nextMonthBtn.addEventListener('click', () => {
     calendarMonth++;
     if (calendarMonth > 11) {
@@ -696,27 +877,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Calendar inline edit handlers
   const saveLogBtn = document.getElementById('edit-steps-save-btn');
+  const saveNotesBtn = document.getElementById('edit-steps-done-btn');
   const cancelLogBtn = document.getElementById('edit-steps-cancel-btn');
   const logInput = document.getElementById('edit-steps-input');
+  const confirmCheck = document.getElementById('edit-confirm-complete');
+  const noteInput = document.getElementById('edit-note-input');
   const editCard = document.getElementById('calendar-edit-card');
 
-  saveLogBtn.addEventListener('click', () => {
+  function saveCalendarChanges() {
     const dateStr = appState.selectedCalendarDate;
     if (!dateStr) return;
 
     const val = parseInt(logInput.value);
     if (isNaN(val) || val < 0) {
-      // If blank or invalid, delete the entry
       delete appState.logs[dateStr];
     } else {
       appState.logs[dateStr] = val;
+    }
+
+    appState.confirmations[dateStr] = confirmCheck.checked;
+    
+    const noteVal = noteInput.value.trim();
+    if (noteVal) {
+      appState.notes[dateStr] = noteVal;
+    } else {
+      delete appState.notes[dateStr];
     }
 
     saveData(() => {
       editCard.classList.add('hidden');
       appState.selectedCalendarDate = "";
     });
-  });
+  }
+
+  saveLogBtn.addEventListener('click', saveCalendarChanges);
+  saveNotesBtn.addEventListener('click', saveCalendarChanges);
 
   cancelLogBtn.addEventListener('click', () => {
     editCard.classList.add('hidden');

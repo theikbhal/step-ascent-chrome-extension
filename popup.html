@@ -21,9 +21,14 @@
           <span class="brand-subtitle">1,100 to 12,000 Steps</span>
         </div>
       </div>
-      <button class="settings-btn" id="settings-btn" title="Settings">
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      </button>
+      <div class="header-actions">
+        <button class="settings-btn" id="help-btn" title="Help & Guide">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </button>
+        <button class="settings-btn" id="settings-btn" title="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
     </header>
 
     <!-- Main Content Area -->
@@ -68,6 +73,20 @@
             </div>
           </div>
 
+          <!-- Notes & Completion Card -->
+          <div class="add-steps-card notes-card">
+            <h3 class="card-subtitle">Day Log & Note</h3>
+            <div class="confirm-row">
+              <label class="switch-container">
+                <input type="checkbox" id="confirm-complete-today">
+                <span class="switch-slider"></span>
+              </label>
+              <span class="confirm-label">Mark Target as Manually Completed</span>
+            </div>
+            <textarea class="ant-input textarea-note" id="today-note-input" placeholder="Add a note for today (e.g. treadmill, knee pain, reflections)..." rows="2"></textarea>
+            <button class="ant-btn ant-btn-primary full-width" id="today-save-log-btn" style="margin-top: 8px;">Save Note & Confirmation</button>
+          </div>
+
           <div class="nudge-banner" id="today-nudge">
             Loading steps info...
           </div>
@@ -101,11 +120,24 @@
           <!-- Inline Edit Logger -->
           <div class="edit-log-card hidden" id="calendar-edit-card">
             <h4 class="card-subtitle" id="edit-log-date">Edit Steps for May 19</h4>
-            <div class="custom-add-row">
-              <input type="number" class="ant-input" id="edit-steps-input" placeholder="Steps logged">
-              <button class="ant-btn ant-btn-primary" id="edit-steps-save-btn">Save</button>
+            <div class="edit-fields-column">
+              <div class="custom-add-row" style="margin-bottom: 8px;">
+                <input type="number" class="ant-input" id="edit-steps-input" placeholder="Steps logged">
+                <button class="ant-btn ant-btn-primary" id="edit-steps-save-btn">Save</button>
+              </div>
+              <div class="confirm-row" style="margin-bottom: 8px;">
+                <label class="switch-container">
+                  <input type="checkbox" id="edit-confirm-complete">
+                  <span class="switch-slider"></span>
+                </label>
+                <span class="confirm-label">Target Manually Completed</span>
+              </div>
+              <textarea class="ant-input textarea-note" id="edit-note-input" placeholder="Add a note for this day..." rows="2" style="margin-bottom: 8px;"></textarea>
             </div>
-            <button class="ant-btn-text" id="edit-steps-cancel-btn">Cancel</button>
+            <div style="display: flex; gap: 8px; justify-content: center;">
+              <button class="ant-btn ant-btn-secondary" id="edit-steps-done-btn">Save Notes</button>
+              <button class="ant-btn-text" id="edit-steps-cancel-btn">Cancel</button>
+            </div>
           </div>
         </div>
       </section>
@@ -217,28 +249,158 @@
       </div>
       <div class="drawer-body">
         <div class="setting-form-group">
-          <label class="setting-label" for="setting-start-date">Start Date</label>
-          <input type="date" class="ant-input" id="setting-start-date">
+          <label class="setting-label" for="setting-target-curve">Plan Model (Target Curve)</label>
+          <select class="ant-input" id="setting-target-curve" style="height: 34px;">
+            <option value="linear">Linear Escalation (1,100 -> 12,000)</option>
+            <option value="fixed">Fixed Target (12,000 steps daily)</option>
+          </select>
         </div>
-        <div class="setting-form-group">
-          <label class="setting-label" for="setting-end-date">Target Date (Ramadan)</label>
-          <input type="date" class="ant-input" id="setting-end-date">
+        <div class="setting-form-row" style="display: flex; gap: 8px;">
+          <div class="setting-form-group" style="flex: 1;">
+            <label class="setting-label" for="setting-start-date">Start Date</label>
+            <input type="date" class="ant-input" id="setting-start-date">
+          </div>
+          <div class="setting-form-group" style="flex: 1;">
+            <label class="setting-label" for="setting-end-date">Target Date</label>
+            <input type="date" class="ant-input" id="setting-end-date">
+          </div>
         </div>
-        <div class="setting-form-group">
-          <label class="setting-label" for="setting-start-steps">Start Daily Steps Target</label>
-          <input type="number" class="ant-input" id="setting-start-steps" min="1" value="1100">
+        <div class="setting-form-row" style="display: flex; gap: 8px;">
+          <div class="setting-form-group" style="flex: 1;">
+            <label class="setting-label" for="setting-start-steps">Start Steps</label>
+            <input type="number" class="ant-input" id="setting-start-steps" min="1">
+          </div>
+          <div class="setting-form-group" style="flex: 1;">
+            <label class="setting-label" for="setting-end-steps">End Steps</label>
+            <input type="number" class="ant-input" id="setting-end-steps" min="1">
+          </div>
         </div>
-        <div class="setting-form-group">
-          <label class="setting-label" for="setting-end-steps">End Daily Steps Target</label>
-          <input type="number" class="ant-input" id="setting-end-steps" min="1" value="12000">
+
+        <hr style="border: none; border-top: 1px solid #f0f0f0; margin: 12px 0;">
+
+        <!-- Notification Config -->
+        <h4 class="card-subtitle" style="font-size: 13px; margin-bottom: 8px;">Push Notifications</h4>
+        <div class="confirm-row" style="margin-bottom: 12px;">
+          <label class="switch-container">
+            <input type="checkbox" id="setting-notif-enabled" checked>
+            <span class="switch-slider"></span>
+          </label>
+          <span class="confirm-label" style="font-weight: 500;">Enable Daily Reminders</span>
         </div>
         
-        <div class="setting-actions">
+        <div class="setting-form-group">
+          <label class="setting-label" for="setting-notif-freq">Reminder Frequency</label>
+          <select class="ant-input" id="setting-notif-freq" style="height: 34px;">
+            <option value="daily">Every Day</option>
+            <option value="weekly">Weekly (Mon, Wed, Fri)</option>
+            <option value="monthly">Monthly (1st of month)</option>
+          </select>
+        </div>
+
+        <div class="setting-form-group">
+          <label class="setting-label">Reminder Times (At least 3 times recommended)</label>
+          <div class="time-inputs-row" style="display: flex; gap: 4px; margin-top: 4px;">
+            <input type="time" class="ant-input time-picker-val" id="setting-notif-time-1" value="10:00">
+            <input type="time" class="ant-input time-picker-val" id="setting-notif-time-2" value="14:00">
+            <input type="time" class="ant-input time-picker-val" id="setting-notif-time-3" value="20:00">
+          </div>
+        </div>
+        
+        <div class="setting-actions" style="margin-top: 16px;">
           <button class="ant-btn ant-btn-primary full-width" id="settings-save-btn">Save Settings</button>
           <button class="ant-btn ant-btn-danger-outline full-width" id="settings-reset-btn">Reset All Extension Data</button>
         </div>
       </div>
     </div>
+
+    <!-- Help & Guide Overlay Drawer -->
+    <div class="settings-drawer hidden" id="help-drawer">
+      <div class="drawer-header">
+        <h3 class="drawer-title">Help & Guide</h3>
+        <button class="drawer-close" id="help-close-btn">&times;</button>
+      </div>
+      <div class="drawer-body guide-body">
+        <div class="guide-section">
+          <span class="guide-badge">WHY</span>
+          <h4 class="guide-title">Physical &amp; Spiritual Discipline</h4>
+          <p class="guide-text">Ramadan requires standing in long night prayers (Taraweeh &amp; Tahajjud). Walking prepares your cardiovascular capacity, reduces fatigue, and mirrors the Sunnah of walking at a brisk, energetic pace.</p>
+        </div>
+
+        <div class="guide-section">
+          <span class="guide-badge">WHAT</span>
+          <h4 class="guide-title">Progressive 1,100 to 12,000 Step Curve</h4>
+          <p class="guide-text">To prevent sudden joint strain, your daily target scales smoothly. By starting at a baseline of 1,100 steps and increasing daily, you will comfortably reach a target of 12,000 steps by Ramadan.</p>
+        </div>
+
+        <div class="guide-section">
+          <span class="guide-badge">HOW</span>
+          <h4 class="guide-title">Logging and Tracking</h4>
+          <p class="guide-text">Log steps logged throughout the day. Your calendar turns <strong>Green</strong> when you meet your day's targets. <strong>Orange</strong> marks active progression, and <strong>Red</strong> denotes days in the past where targets were missed.</p>
+        </div>
+
+        <div class="guide-section">
+          <span class="guide-badge">FLEXIBILITY</span>
+          <h4 class="guide-title">Tailor the Plan to Your Needs</h4>
+          <p class="guide-text">Adjust the targets, start date, and curve models in the settings. Write custom notes for each day (e.g., "knee pain", "treadmill session") and manually confirm completion status to bypass steps if needed.</p>
+        </div>
+
+        <div class="setting-actions">
+          <button class="ant-btn ant-btn-primary full-width" id="help-replay-onboarding-btn">Replay Onboarding Guide</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onboarding overlay wizard -->
+    <div class="onboarding-overlay hidden" id="onboarding-overlay">
+      <div class="onboarding-card">
+        <div class="onboarding-slides-container">
+          <!-- Slide 1: Welcome & Why -->
+          <div class="onboarding-slide active" data-slide="0">
+            <span class="slide-emoji">🌙</span>
+            <h2 class="slide-title">Welcome to StepAscent</h2>
+            <h3 class="slide-subtitle">Why Walk?</h3>
+            <p class="slide-desc">StepAscent is designed to build your physical stamina in preparation for the intensive night worship of Ramadan. Walking is a Sunnah that conditions your heart and legs to stand in Qiyam-ul-layl without strain.</p>
+          </div>
+
+          <!-- Slide 2: What -->
+          <div class="onboarding-slide" data-slide="1">
+            <span class="slide-emoji">📈</span>
+            <h2 class="slide-title">Step Escalation</h2>
+            <h3 class="slide-subtitle">What is the Plan?</h3>
+            <p class="slide-desc">Suddenly jumping to 12,000 steps can cause injury. StepAscent solves this by gradually increasing your target day-by-day. You start at 1,100 steps and scale smoothly up to 12,000 steps by Ramadan start.</p>
+          </div>
+
+          <!-- Slide 3: How -->
+          <div class="onboarding-slide" data-slide="2">
+            <span class="slide-emoji">⚙️</span>
+            <h2 class="slide-title">Track &amp; Earn</h2>
+            <h3 class="slide-subtitle">How does it work?</h3>
+            <p class="slide-desc">Log your steps using the quick buttons or custom input. Earn XP to level up, unlock badges as you hit milestones, and receive push notifications (10am, 2pm, 8pm) to remind you to step up.</p>
+          </div>
+
+          <!-- Slide 4: Flexibility -->
+          <div class="onboarding-slide" data-slide="3">
+            <span class="slide-emoji">🎛️</span>
+            <h2 class="slide-title">Complete Flexibility</h2>
+            <h3 class="slide-subtitle">Your Plan, Your Rules</h3>
+            <p class="slide-desc">Change target dates or switch curves (linear escalation vs. fixed target) in the Settings. Write notes for any day to record your thoughts, and manually mark days as completed to fit your lifestyle.</p>
+          </div>
+        </div>
+
+        <!-- Onboarding Navigation Footer -->
+        <div class="onboarding-footer">
+          <button class="ant-btn ant-btn-secondary" id="onboarding-prev-btn" disabled>Back</button>
+          <div class="onboarding-dots">
+            <span class="onboarding-dot active"></span>
+            <span class="onboarding-dot"></span>
+            <span class="onboarding-dot"></span>
+            <span class="onboarding-dot"></span>
+          </div>
+          <button class="ant-btn ant-btn-primary" id="onboarding-next-btn">Next</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script src="popup.js"></script>
